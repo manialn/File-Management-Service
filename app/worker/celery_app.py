@@ -6,6 +6,7 @@ celery_app = Celery(
     "file_management_service",
     broker=settings.CELERY_BROKER_URL,
     backend=settings.CELERY_RESULT_BACKEND,
+    include=["app.worker.tasks"]
 )
 
 celery_app.conf.update(

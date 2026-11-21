@@ -1,10 +1,17 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-from app.core.redis import init_redis,close_redis
+
+from app.routers.auth import router as auth_router
+
+
+from app.core.redis import init_redis, close_redis
+from app.core.logger import setup_logging
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    setup_logging()
+
     await init_redis()
 
     yield
@@ -14,8 +21,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="File Processing Service",
-    lifespan=lifespan,
-)
+    lifespan=lifespan)
 
 
 @app.get("/")
@@ -26,3 +32,6 @@ async def root():
 @app.get("/health")
 async def health():
     return {"status": "ok"}
+
+
+app.include_router(auth_router)

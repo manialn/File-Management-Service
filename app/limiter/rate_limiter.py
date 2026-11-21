@@ -1,6 +1,6 @@
 from fastapi import HTTPException,Request,status
 from redis.exceptions import RedisError
-from app.core.redis import get_redis
+from app.core.redis import get_rate_limiter
 
 
 class RedisRateLimiter:
@@ -18,7 +18,7 @@ class RedisRateLimiter:
         self.key_prefix = key_prefix
 
     async def __call__(self, request: Request):
-        redis = get_redis()
+        redis = get_rate_limiter()
 
         client_ip = request.client.host if request.client else "unknown"
 

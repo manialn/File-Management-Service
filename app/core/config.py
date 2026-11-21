@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     CELERY_TASK_MAX_RETRIES: int
     CELERY_TASK_RETRY_DELAY: int
 
+    # SMTP / Email
+    SMTP_HOST: str
+    SMTP_PORT: int
+    SMTP_USERNAME: str
+    SMTP_PASSWORD: str
+    SMTP_FROM_EMAIL: str
+    SMTP_USE_TLS: bool
+
     # MinIO / Object Storage
     MINIO_ENDPOINT: str
     MINIO_ACCESS_KEY: str
