@@ -1,5 +1,5 @@
-from app.core.dependencies import db_dependency,form_data
 from fastapi import APIRouter,status,Depends
+from app.core.dependencies import db_dependency,form_data
 from app.schemas.auth import (
     RegisterRequest,RegisterResponse,TokenResponse,RefreshTokenRequest,
     VerifyEmailRequest,EmailRequest,ResetPasswordRequest
