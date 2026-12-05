@@ -32,6 +32,8 @@ HIDDEN_FIELDS = {
     "db",
     "db_session",
     "session",
+    "file",
+    "user"
 }
 
 

@@ -11,7 +11,7 @@ router = APIRouter(
     prefix="/users"
 )
 
-@router.get("/me", status_code=status.HTTP_200_OK, response_model=UserResponse,
+@router.get("/me", status_code=status.HTTP_200_OK,response_model=UserResponse,
     responses={401: {"model": ErrorResponse, "description": "Not authenticated"}})
 async def get_me(user: user_dependency):
     return await get_me_service(user)

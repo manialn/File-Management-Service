@@ -23,7 +23,7 @@ router = APIRouter(
         429: {"model": ErrorResponse, "description": "Too many registration requests"}, 
         503: {"model": ErrorResponse, "description": "Rate limiting service unavailable"}},
     dependencies=[Depends(RedisRateLimiter(limit=5, window=60, key_prefix="register"))])
-async def register(request: RegisterRequest,db: db_dependency,):
+async def register(request: RegisterRequest,db: db_dependency):
     return await register_service(request.email,request.password,db=db)
 
 

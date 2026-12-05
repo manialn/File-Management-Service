@@ -6,6 +6,7 @@ from app.routers.users import router as users_router
 
 from app.core.redis import init_redis, close_redis
 from app.core.logger import setup_logging
+from app.storage.bucket_manager import ensure_buckets
 
 
 @asynccontextmanager
@@ -13,6 +14,7 @@ async def lifespan(app: FastAPI):
     setup_logging()
 
     await init_redis()
+    await ensure_buckets()
 
     yield
 

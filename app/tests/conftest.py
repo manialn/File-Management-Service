@@ -2,19 +2,19 @@ import os
 
 os.environ["ENV_FILE"] = ".env.test"
 
-from uuid import uuid4
-
 import pytest_asyncio
-from httpx import AsyncClient, ASGITransport
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from uuid import uuid4
+from httpx import AsyncClient,ASGITransport
+from unittest.mock import AsyncMock
+from sqlalchemy.ext.asyncio import AsyncSession,create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import settings
 from app.core.redis import get_rate_limiter
 from app.core.security import hash_password
-from app.database import Base, get_db
+from app.database import Base,get_db
 from app.main import app
-from app.models import User
+from app.models import User,File,FileStatus,FileVersion
 
 
 @pytest_asyncio.fixture(scope="session")
@@ -119,3 +119,79 @@ async def create_user(db_session):
         return user
 
     return _create_user
+
+#file
+@pytest_asyncio.fixture
+async def create_file(db_session):
+    async def _create_file(
+        user,
+        filename="test_file.pdf",
+        status=FileStatus.ACTIVE,
+        deleted_at=None,
+    ):
+        file = File(
+            user_id=user.id,
+            filename=filename,
+            status=status,
+            deleted_at=deleted_at,
+        )
+
+        db_session.add(file)
+        await db_session.commit()
+        await db_session.refresh(file)
+
+        return file
+
+    return _create_file
+
+@pytest_asyncio.fixture
+async def create_file_version(db_session):
+    async def _create_file_version(
+        file,
+        version_number=1,
+        storage_key=None,
+        content_type="application/pdf",
+        file_size=1024,
+        checksum="test_checksum",
+    ):
+        version = FileVersion(
+            file_id=file.id,
+            version_number=version_number,
+            storage_key=storage_key or f"{file.id}/version_{version_number}.pdf",
+            content_type=content_type,
+            file_size=file_size,
+            checksum=checksum,
+        )
+
+        db_session.add(version)
+        await db_session.commit()
+        await db_session.refresh(version)
+
+        return version
+
+    return _create_file_version
+
+@pytest_asyncio.fixture
+async def mock_storage(monkeypatch):
+    upload_mock = AsyncMock(return_value=None)
+    download_mock = AsyncMock(return_value=b"test file content")
+    delete_mock = AsyncMock(return_value=None)
+
+    monkeypatch.setattr(
+        "app.services.files_service.storage_upload_file",
+        upload_mock,
+    )
+    monkeypatch.setattr(
+        "app.services.files_service.storage_download_file",
+        download_mock,
+    )
+    monkeypatch.setattr(
+        "app.services.files_service.storage_delete_file",
+        delete_mock,
+    )
+
+    return {
+        "upload": upload_mock,
+        "download": download_mock,
+        "delete": delete_mock,
+    }
