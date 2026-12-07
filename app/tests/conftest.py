@@ -4,15 +4,14 @@ os.environ["ENV_FILE"] = ".env.test"
 
 import pytest_asyncio
 from uuid import uuid4
-from httpx import AsyncClient,ASGITransport
+from httpx import AsyncClient, ASGITransport
 from unittest.mock import AsyncMock
-from sqlalchemy.ext.asyncio import AsyncSession,create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
-
 from app.core.config import settings
 from app.core.redis import get_rate_limiter
 from app.core.security import hash_password
-from app.database import Base,get_db
+from app.database import Base, get_db
 from app.main import app
 from app.models import User,File,FileStatus,FileVersion
 
@@ -120,7 +119,9 @@ async def create_user(db_session):
 
     return _create_user
 
-#file
+
+# File fixtures
+
 @pytest_asyncio.fixture
 async def create_file(db_session):
     async def _create_file(
@@ -143,6 +144,7 @@ async def create_file(db_session):
         return file
 
     return _create_file
+
 
 @pytest_asyncio.fixture
 async def create_file_version(db_session):
@@ -171,27 +173,27 @@ async def create_file_version(db_session):
 
     return _create_file_version
 
+
+# Storage mocks
+
+
 @pytest_asyncio.fixture
 async def mock_storage(monkeypatch):
     upload_mock = AsyncMock(return_value=None)
     download_mock = AsyncMock(return_value=b"test file content")
     delete_mock = AsyncMock(return_value=None)
 
-    monkeypatch.setattr(
-        "app.services.files_service.storage_upload_file",
-        upload_mock,
-    )
-    monkeypatch.setattr(
-        "app.services.files_service.storage_download_file",
-        download_mock,
-    )
-    monkeypatch.setattr(
-        "app.services.files_service.storage_delete_file",
-        delete_mock,
-    )
+    for service in (
+        "app.services.files_service",
+        "app.services.file_versions_service",
+    ):
+        monkeypatch.setattr(f"{service}.storage_upload_file", upload_mock)
+        monkeypatch.setattr(f"{service}.storage_download_file", download_mock)
+        monkeypatch.setattr(f"{service}.storage_delete_file", delete_mock)
 
     return {
         "upload": upload_mock,
         "download": download_mock,
         "delete": delete_mock,
     }
+

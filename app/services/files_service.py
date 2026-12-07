@@ -2,7 +2,6 @@ import hashlib
 from pathlib import Path
 from uuid import uuid4,UUID
 from datetime import datetime,timezone
-import logging
 from fastapi import HTTPException,UploadFile,status
 from fastapi.responses import Response
 from sqlalchemy import select,func
@@ -13,10 +12,10 @@ from app.models import File,FileVersion
 from app.storage.storage_service import upload_file as storage_upload_file
 from app.storage.storage_service import delete_file as storage_delete_file
 from app.storage.storage_service import download_file as storage_download_file
-from app.core.logger import log_calls
+from app.core.logger import get_logger,log_calls
 
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @log_calls
