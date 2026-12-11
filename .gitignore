@@ -33,7 +33,7 @@ docker-compose.local.yml
 minio-data/
 data/
 uploads/
-storage/
+/storage/
 
 # Celery
 celerybeat-schedule
