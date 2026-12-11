@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create environment files
+        run: |
+          cp .env.test.example .env
+          cp .env.test.example .env.test
+
+      - name: Build Docker image
+        run: docker compose build app
+
+      - name: Start services
+        run: |
+          docker compose up -d --wait \
+            db_test \
+            redis \
+            minio
+
+      - name: Run tests
+        run: |
+          docker compose run --rm --no-deps app \
+            python -m pytest app/tests -v
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Shutdown
+        if: always()
+        run: docker compose down -v
+
